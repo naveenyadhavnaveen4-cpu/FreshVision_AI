@@ -1,3 +1,8 @@
+---
+title: FreshVision AI
+sdk: docker
+app_port: 7860
+---
 # FreshVision AI
 
 **Intelligent Food Freshness Detection & Quality Inspection System**

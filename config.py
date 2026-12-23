@@ -9,27 +9,41 @@ import os
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
-# Base directories
+# Base directories & runtime environment detection
 # ---------------------------------------------------------------------------
 BASE_DIR: Path = Path(__file__).resolve().parent
+IS_VERCEL: bool = bool(os.environ.get("VERCEL"))
+WRITABLE_DIR: Path = Path("/tmp/freshvision") if IS_VERCEL else BASE_DIR
+
+# Read-only bundled project directories (always read from project folder)
 MODEL_DIR: Path = BASE_DIR / "model"
-DATASET_DIR: Path = BASE_DIR / "dataset"
+STATIC_DIR: Path = BASE_DIR / "static"
+TEMPLATES_DIR: Path = BASE_DIR / "templates"
+BUNDLED_OUTPUTS_DIR: Path = BASE_DIR / "outputs"
+GRAPHS_DIR: Path = BUNDLED_OUTPUTS_DIR / "graphs"
+
+# Writable runtime directories (/tmp/freshvision on Vercel, project folder locally)
+DATASET_DIR: Path = WRITABLE_DIR / "dataset"
 TRAIN_DIR: Path = DATASET_DIR / "train"
 VALIDATION_DIR: Path = DATASET_DIR / "validation"
 TEST_DIR: Path = DATASET_DIR / "test"
 
-UPLOADS_DIR: Path = BASE_DIR / "uploads"
+UPLOADS_DIR: Path = WRITABLE_DIR / "uploads"
 GRADCAM_DIR: Path = UPLOADS_DIR / "gradcam"
 
-STATIC_DIR: Path = BASE_DIR / "static"
-TEMPLATES_DIR: Path = BASE_DIR / "templates"
-
-OUTPUTS_DIR: Path = BASE_DIR / "outputs"
-GRAPHS_DIR: Path = OUTPUTS_DIR / "graphs"
+OUTPUTS_DIR: Path = WRITABLE_DIR / "outputs"
 REPORTS_DIR: Path = OUTPUTS_DIR / "reports"
 
-# Ensure runtime directories exist
-for _dir in (
+# Ensure writable runtime directories exist (never mkdir in read-only /var/task on Vercel)
+_DIRS_TO_CREATE: tuple[Path, ...] = (
+    TRAIN_DIR,
+    VALIDATION_DIR,
+    TEST_DIR,
+    UPLOADS_DIR,
+    GRADCAM_DIR,
+    OUTPUTS_DIR,
+    REPORTS_DIR,
+) if IS_VERCEL else (
     MODEL_DIR,
     TRAIN_DIR,
     VALIDATION_DIR,
@@ -39,23 +53,24 @@ for _dir in (
     OUTPUTS_DIR,
     GRAPHS_DIR,
     REPORTS_DIR,
-):
+)
+for _dir in _DIRS_TO_CREATE:
     _dir.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
-# Model artifacts
+# Model artifacts (bundled read-only files in project folder)
 # ---------------------------------------------------------------------------
 MODEL_FILENAME: str = "freshvision_efficientnetb0.keras"
 MODEL_PATH: Path = Path(os.environ.get("FRESHVISION_MODEL_PATH", str(MODEL_DIR / MODEL_FILENAME)))
 CLASS_NAMES_PATH: Path = MODEL_DIR / "class_names.json"
 TRAINING_HISTORY_PATH: Path = MODEL_DIR / "training_history.json"
 MODEL_METADATA_PATH: Path = MODEL_DIR / "model_metadata.json"
-EVALUATION_METRICS_PATH: Path = OUTPUTS_DIR / "evaluation_metrics.json"
+EVALUATION_METRICS_PATH: Path = BUNDLED_OUTPUTS_DIR / "evaluation_metrics.json"
 
 # ---------------------------------------------------------------------------
-# SQLite database
+# SQLite database (writable path under /tmp/freshvision on Vercel)
 # ---------------------------------------------------------------------------
-DATABASE_PATH: Path = Path(os.environ.get("FRESHVISION_DB_PATH", str(BASE_DIR / "freshvision.db")))
+DATABASE_PATH: Path = Path(os.environ.get("FRESHVISION_DB_PATH", str(WRITABLE_DIR / "freshvision.db")))
 
 # ---------------------------------------------------------------------------
 # Image & model hyperparameters (EfficientNet-B0 standard)

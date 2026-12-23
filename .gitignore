@@ -1,6 +1,48 @@
+# ==============================================================================
+# FreshVision AI - Git Ignore Rules
+# ==============================================================================
+
+# --- Environment variables & API keys (NEVER commit secrets!) ---
+.env
+.env.*
+!.env.example
+*.env
+kaggle.json
+.kaggle/
+*credentials*.json
+*secret*.json
+*.pem
+*.key
+*.p12
+
+# --- Python virtual environments & bytecode ---
 .venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Dataset images & local runtime artifacts ---
 dataset/
 uploads/
-__pycache__/
-*.db
 outputs/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# --- Logs, OS & editor files ---
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
